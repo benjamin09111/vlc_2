@@ -6,7 +6,7 @@ function est = estilo_figura()
 %     est.aplicar   Funcion est.aplicar(ax) que da formato al eje ax
 %     est.nueva     Funcion est.nueva(ancho_cm, alto_cm) que crea la figura
 %     est.exportar  Funcion est.exportar(fig, nombre) que guarda PDF y PNG en
-%                   resultados/figuras y copia el PDF a paper/figuras
+%                   resultados/figuras (y copia el PDF a paper/figuras si existe)
 %
 %   Estilo: fondo blanco, texto negro, Arial 8 pt, rejilla tenue y colores
 %   sobrios. Un color por arquitectura, igual en todas las figuras.
@@ -35,12 +35,11 @@ end
 function exportar(fig, nombre)
 raiz = fileparts(fileparts(fileparts(mfilename('fullpath'))));   % proyecto
 dirRes = fullfile(raiz, 'resultados', 'figuras');
-dirPaper = fullfile(raiz, 'paper', 'figuras');
+dirPaper = fullfile(raiz, 'paper', 'figuras');   % solo en la copia del articulo
 if ~exist(dirRes, 'dir'), mkdir(dirRes); end
-if ~exist(dirPaper, 'dir'), mkdir(dirPaper); end
 pdf = fullfile(dirRes, [nombre '.pdf']);
 png = fullfile(dirRes, [nombre '.png']);
 exportgraphics(fig, pdf, 'ContentType', 'vector', 'BackgroundColor', 'w');
 exportgraphics(fig, png, 'Resolution', 300, 'BackgroundColor', 'w');
-copyfile(pdf, fullfile(dirPaper, [nombre '.pdf']));
+if exist(dirPaper, 'dir'), copyfile(pdf, fullfile(dirPaper, [nombre '.pdf'])); end
 end

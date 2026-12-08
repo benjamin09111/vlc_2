@@ -1,94 +1,137 @@
-# Simulación de un enlace VLC en una galería de minería subterránea
+# ¿Cuándo basta la luz? VLC en una galería de minería subterránea
 
-Proyecto 2 del curso *Comunicaciones por luz visible para industrias inteligentes* (Universidad Diego Portales). Este repositorio contiene el simulador en MATLAB, los scripts de generación de figuras, la demostración interactiva, los datos de salida, el manuscrito en LaTeX y la presentación del proyecto.
+Simulación en MATLAB de un enlace de **comunicación por luz visible (VLC)** en una mina, en tres dimensiones y en el tiempo: un trabajador camina con el receptor en el casco mientras pasan cargadores y personas, el casco se inclina y avanza una nube de polvo.
 
-El trabajo modela un enlace de comunicaciones por luz visible (VLC) en una galería subterránea ($26 \times 5 \times 4\text{ m}$) sometida a polvo en suspensión, temperatura elevada, obstrucciones móviles (proceso de Poisson) e interferencia luminosa, y lo compara con Wi-Fi IEEE 802.11n (2.4 GHz) y un esquema híbrido VLC/Wi-Fi en términos de confiabilidad (BER) y eficiencia (Goodput).
+Proyecto del curso *Comunicaciones por luz visible para industrias inteligentes*, Universidad Diego Portales.
+**Autores:** Benjamín Morales (benjamin.morales3@mail.udp.cl) y Philip Magna (philip.magna_d@mail.udp.cl).
 
----
+![Captura de la simulación en tiempo real](resultados/figuras/captura_simulacion.png)
 
-## 1. Requisitos
+## Contenido del repositorio
 
-- **MATLAB R2021a o posterior** (desarrollado y verificado en **MATLAB R2026a**).
-- **No se requieren *toolboxes* adicionales.**
-
----
-
-## 2. Tutorial rápido: cómo ejecutar el simulador y reproducir los resultados
-
-### Paso 1: Clonar o descargar el repositorio
-```bash
-git clone https://github.com/benjamin09111/vlc_2.git
-```
-*(O descargar el ZIP desde GitHub y descomprimirlo).*
-
-### Paso 2: Abrir MATLAB y ubicarse en la carpeta `software/`
-Al abrir MATLAB, pegue el siguiente comando en la ventana de comandos (*Command Window*) ajustando la ruta si es necesario, o navegue hasta la carpeta `software/` dentro del repositorio:
-
-```matlab
-cd('software'); addpath(genpath(pwd));
-```
-
-> **Tip:** Si prefiere un comando directo desde cualquier ubicación en Windows, reemplace la ruta por la de su equipo, por ejemplo:
-> ```matlab
-> cd('C:\ruta\a\vlc_2\software'); addpath(genpath(pwd));
-> ```
-
-### Paso 3: Ejecutar la simulación principal (tablas de resultados)
-Copie y pegue en MATLAB:
-```matlab
-resultados = ejecutar_simulacion();
-```
-- **Tiempo estimado:** ~6–7 segundos.
-- **Qué hace:** Ejecuta los 43 escenarios (40 réplicas Monte Carlo de 24 s cada una) y guarda las tablas completas en:
-  - `resultados/datos/resultados.csv` (BER, Goodput e intervalos de confianza del 95 %)
-  - `resultados/datos/escenarios.csv` (ganancias de canal, bloqueos, disponibilidad Wi-Fi y métricas del selector)
-
-### Paso 4: Ejecutar la demostración interactiva en tiempo real (opcional)
-Para abrir la interfaz visual interactiva de la galería en 3D y variar en vivo el polvo, temperatura, suciedad de lentes, obstrucciones e interferencia:
-```matlab
-demo_vlc();
-```
-- La primera ejecución tarda ~40 s en calcular la malla del canal (luego queda en caché). También existe un video de respaldo en `resultados/video/demo_vlc.mp4`.
-
-### Paso 5: Regenerar todas las figuras y experimentos adicionales (opcional)
-```matlab
-mitigaciones();         % Experimentos de mitigación -> resultados/datos/mitigaciones.csv
-figura_escenario();     % Esquema de la galería -> resultados/figuras/ y paper/figuras/
-figuras_validacion();   % Respuesta al impulso y validación BER
-figuras_resultados();   % Todas las figuras de resultados (~40 s por mapa de cobertura)
-```
-*(Opcional: `densidad_luminarias()` recalcula el análisis estático de densidad de luminarias en ~4 minutos).*
-
-### Paso 6: Ejecutar las pruebas automáticas de verificación
-Para comprobar que todos los modelos físicos, balances de potencia, validaciones analíticas y la demostración pasan sin errores:
-```matlab
-ejecutar_pruebas('Rapido', true);
-```
-- El resultado de cada prueba se imprime en consola y se guarda en `docs/registro_pruebas.csv`.
-
----
-
-## 3. Estructura del repositorio
-
-| Carpeta / Archivo | Contenido |
+| Archivo o carpeta | Qué es |
 |---|---|
-| `software/` | Simulador (`ejecutar_simulacion.m`), parámetros (`config/parametros.m`), modelos físicos (`modelos/`), estrategias (`estrategias/`), gráficos (`graficos/`), demo (`demo/`) y pruebas (`pruebas/`) |
-| `resultados/datos/` | Archivos CSV con los resultados de las simulaciones (`resultados.csv`, `escenarios.csv`, `mitigaciones.csv`, `cobertura_perfil.csv`, `densidad.csv`) |
-| `resultados/figuras/` | Figuras en PDF y PNG generadas por el simulador |
-| `resultados/video/` | Video de respaldo de la demostración interactiva (`demo_vlc.mp4`) |
-| `paper/` | Manuscrito en LaTeX (`main.tex`) y figuras vectoriales (`paper/figuras/`) listas para compilar en Overleaf |
-| `presentacion/` | Diapositivas de la presentación (`presentacion_vlc.pptx`) |
-| `docs/` | Diseño del software (`DISENO.md`), especificación de pruebas (`PRUEBAS.md`) y registro de pruebas (`registro_pruebas.csv`) |
+| [`presentacion/presentacion_vlc.pptx`](presentacion/presentacion_vlc.pptx) | Presentación del proyecto |
+| [`resultados.csv`](resultados.csv) | **Todos los resultados**: BER y Goodput de 39 escenarios y 5 sistemas |
+| [`escenarios.csv`](escenarios.csv) | Valores que definen cada escenario |
+| [`ejecutar_todo.m`](ejecutar_todo.m) | Un solo comando que replica todo |
+| [`software/`](software/) | Código del simulador |
+| [`resultados/figuras/`](resultados/figuras/) | Gráficos (PNG y PDF) |
+| [`resultados/video/demo_realista.mp4`](resultados/video/demo_realista.mp4) | Video de la simulación (50 s) |
 
-Todos los parámetros físicos y supuestos del simulador están centralizados en `software/config/parametros.m` con su unidad y fuente.
+## Cómo ejecutarlo
 
----
+**Requisito:** MATLAB, sin toolboxes (probado en R2026a).
 
-## 4. Modelo de referencia
+1. Descargar el repositorio:
+   ```bash
+   git clone https://github.com/benjamin09111/vlc_2.git
+   ```
+   (o botón **Code → Download ZIP** y descomprimir).
+2. Abrir MATLAB y entrar en la carpeta del repositorio (la que contiene `ejecutar_todo.m`).
+3. Replicar todos los resultados (unos 3 a 5 minutos):
+   ```matlab
+   ejecutar_todo
+   ```
+   Corre las pruebas, vuelve a escribir `resultados.csv` y `escenarios.csv`, y regenera los gráficos. La semilla aleatoria es fija, así que **los números salen idénticos** a los publicados.
+4. Ver la simulación en vivo:
+   ```matlab
+   addpath(genpath('software'))
+   demo_realista                    % en tiempo real
+   demo_realista('Velocidad', 3)    % tres veces más rápido
+   ```
+5. (Opcional) Volver a grabar el video: `ejecutar_todo(true)`.
 
-El canal óptico sigue el modelo de P. Palacios Játiva *et al.*, "A VLC Channel Model for Underground Mining Environments With Scattering and Shadowing", *IEEE Access*, vol. 8, pp. 185445–185464, 2020.
+### Qué se ve en la simulación en vivo
 
-## 5. Autores
+* **Arriba:** la galería en planta. Cuadrados amarillos: luminarias. Punto rojo: el trabajador. Grises: otras personas. Rectángulo: cargador. Sombra gris: polvo.
+* **Rayo negro:** llega luz directa. **Rojo punteado:** está tapada. **Línea azul:** el sistema híbrido está usando Wi-Fi.
+* **Abajo:** corte transversal donde está el trabajador, señal respecto del ruido, datos útiles entregados y Goodput instantáneo de cada sistema.
 
-- **Benjamín Morales** (`benjamin.morales3@mail.udp.cl`) — Escuela de Informática y Telecomunicaciones, Universidad Diego Portales, Santiago, Chile.
-- **Philip Magna** (`philip.magna_d@mail.udp.cl`) — Escuela de Informática y Telecomunicaciones, Universidad Diego Portales, Santiago, Chile.
+La demo muestra una ventana de 150 s elegida porque contiene cruces con cargadores y la nube. Los resultados numéricos no salen de esa ventana sino del promedio de todas las repeticiones.
+
+## Qué se simula
+
+* **Galería** de 60 × 5 × 4 m, 6 luminarias LED de 10 W cada 10 m, receptor en el casco a 1.8 m, 10 Mb/s con modulación OOK.
+* **Canal:** luz directa con bloqueo geométrico 3D y luz reflejada de todos los órdenes (radiosidad).
+* **Condiciones hostiles:** cargadores (llegadas de Poisson, 5 a 15 km/h), personas, inclinación del casco, polvo uniforme y en nube, lente sucio, temperatura, reflectividad de las paredes e interferencia de radio.
+* **Estadística:** cada escenario son 30 repeticiones de 10 minutos de operación; se informa el promedio y su intervalo de confianza del 95 %.
+
+### Sistemas comparados
+
+| Nombre en `resultados.csv` | Qué hace |
+|---|---|
+| `Luminaria cercana` | Cada luminaria es una celda; se usa la más próxima |
+| `Todas (misma senal)` | Todas las luminarias transmiten lo mismo |
+| `Seleccion medida` | Elige la mejor luminaria con una medición retrasada y con error |
+| `Wi-Fi 2.4 GHz` | IEEE 802.11n, antena al centro del tramo |
+| `Hibrido` | `Todas` y pasa a Wi-Fi cuando la señal óptica es débil |
+
+### Métricas
+
+* **BER** (confiabilidad): fracción de bits recibidos con error, mientras hay enlace.
+* **Goodput** (eficiencia): datos útiles entregados por segundo, descontando cabeceras, paquetes con error y cortes. El máximo es 9.41 Mb/s.
+
+## Resultados principales
+
+Goodput en Mb/s:
+
+| Escenario | Cercana | Todas | Selección | Wi-Fi | Híbrido |
+|---|---|---|---|---|---|
+| Referencia | 9.41 | 9.41 | 8.37 | 9.41 | 9.41 |
+| 30 cargadores/h, paredes 0.04 (carbón) | 8.32 | 9.11 | 7.78 | 9.41 | 9.15 |
+| Polvo 1500 mg/m³ | 7.26 | 7.30 | 6.48 | 9.41 | 9.10 |
+| Interferencia de radio 40 dB | 9.41 | 9.41 | 8.37 | 2.70 | 9.41 |
+| Todo combinado, paredes 0.04 | 7.57 | 8.26 | 7.08 | 9.41 | 8.91 |
+| Combinado 0.04 + interferencia | 7.57 | 8.26 | 7.08 | 2.59 | 8.27 |
+
+1. **Las paredes deciden.** Con reflectividad 0.6 (usual en la literatura) ni 60 cargadores por hora afectan el enlace; con la medida en minas de carbón (0.04), sí.
+2. **El polvo solo limita en concentraciones extremas** (desde unos 1000 mg/m³).
+3. **Conviene que todas las luminarias transmitan lo mismo.**
+4. **El respaldo Wi-Fi ayuda**, salvo cuando la radio sufre interferencia.
+
+## Cómo leer los CSV
+
+`resultados.csv` tiene una fila por escenario y sistema:
+
+| Columna | Significado |
+|---|---|
+| `Escenario`, `Grupo` | Identificador (sus valores están en `escenarios.csv`) |
+| `Sistema` | Uno de los cinco sistemas |
+| `BER`, `BER_semiIC95` | BER media y semiancho del intervalo de confianza |
+| `Goodput_Mbps`, `Goodput_semiIC95` | Goodput medio y semiancho |
+| `Disponibilidad_pct` | Porcentaje del tiempo con enlace |
+| `SinLineaDeVista_pct` | Porcentaje del tiempo sin ninguna luminaria a la vista |
+| `HibridoEnWiFi_pct` | Porcentaje del tiempo en que el híbrido usa Wi-Fi |
+
+Prefijos de escenario: `R0` referencia · `T` tránsito · `P` polvo uniforme · `N` nube · `L` lente · `K` temperatura · `H` casco · `W` paredes · `E` interferencia · `C` combinados · `S` separación · `Q` potencia · `U` umbral del híbrido.
+
+## Estructura del código
+
+| Archivo (en `software/`) | Función |
+|---|---|
+| `config/parametros.m` | Óptica, ruido, térmica, polvo y radio, con la fuente de cada valor |
+| `realista/parametros_realista.m` | Geometría, movimiento y entorno |
+| `realista/escenarios_realistas.m` | Definición de los 39 escenarios |
+| `realista/entorno_dinamico.m` | Mueve trabajador, casco, cargadores, personas y nube |
+| `realista/tabla_reflexiones.m` | Precalcula la luz reflejada |
+| `realista/canal_instantaneo.m` | Potencia recibida en cada instante |
+| `realista/ber_ook.m` | Probabilidad de error de bit y de paquete |
+| `realista/simular_replica.m` | Aplica los cinco sistemas |
+| `realista/ejecutar_realista.m` | Corre todos los escenarios y escribe los CSV |
+| `realista/pruebas_realista.m` | Pruebas de verificación |
+| `realista/figuras_realista.m` | Gráficos |
+| `realista/demo_realista.m` | Simulación animada |
+| `modelos/` | Funciones físicas (línea de vista, reflexión, polvo, ruido, térmica, Wi-Fi) |
+
+## Verificación
+
+`pruebas_realista` comprueba, entre otras cosas, que el canal en movimiento coincide con el cálculo estático (0.04 %), que la fórmula de errores coincide con una simulación bit a bit, que el paso de 50 ms y las 30 repeticiones son suficientes, y compara con el túnel de referencia de Palacios Játiva *et al.* (IEEE Access, 2020).
+
+## Alcance y límites
+
+Es un **estudio de simulación, sin mediciones en mina**. La validación externa es parcial: respecto del modelo de referencia coinciden el retardo de la luz directa y, aproximadamente, la razón entre luz reflejada y directa (10.1 % frente a 11.47 %), pero la magnitud de la luz directa resulta 3.4 veces menor que la publicada. Varios valores son supuestos (dimensiones de la galería, movimiento del casco, velocidad de los cargadores, suciedad del lente, parámetros térmicos y de radio) y están marcados como `SUPUESTO` en el código. No se modelan la interferencia entre símbolos, la luz dispersada por el polvo, las paredes irregulares, el enlace ascendente, la latencia ni varios usuarios.
+
+## Versión anterior
+
+La primera versión del proyecto (modelo estático) queda disponible en la etiqueta [`modelo-anterior`](https://github.com/benjamin09111/vlc_2/tree/modelo-anterior). Sus cifras no corresponden a las de esta versión.

@@ -1,9 +1,6 @@
 # Material de terceros (se cita en la bibliografia, no se redistribuye)
 referencias/
 
-# Paquetes comprimidos historicos del companero (su contenido ya esta descomprimido en legacy/)
-legacy/**/*.zip
-
 # Archivos temporales de MATLAB
 *.asv
 *.m~
@@ -13,7 +10,6 @@ slprj/
 # Archivos auxiliares de LaTeX
 *.aux
 *.log
-!docs/*.log
 *.out
 *.toc
 *.bbl
@@ -30,5 +26,11 @@ Desktop.ini
 # Documento de traspaso interno (no va al repositorio publico)
 context.md
 
-# Cache del canal estatico de la demostracion (se regenera)
-software/demo/cache_canal.mat
+# Material que no se publica: articulo, notas internas y respaldo local
+paper/
+docs/
+_respaldo_modelo_anterior/
+
+# De la presentacion solo se publica el archivo final
+presentacion/*
+!presentacion/presentacion_vlc.pptx
