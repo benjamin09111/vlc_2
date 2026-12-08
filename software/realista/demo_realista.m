@@ -6,6 +6,8 @@ function demo_realista(varargin)
 %   demo_realista('Video', true)     graba resultados/video/demo_realista.mp4
 %                                    (a 3x: 150 s de operacion en 50 s).
 %   Opcion 'Duracion': segundos de operacion que se muestran (150).
+%   Opcion 'Escenario': una estructura como las de escenarios_realistas, para
+%   ver condiciones propias desde el instante 0.
 %
 %   La replica se calcula antes de animarla. En pantalla manda el reloj: si el
 %   dibujo se atrasa se saltan cuadros, de modo que el tiempo mostrado no se
@@ -16,13 +18,18 @@ addParameter(p, 'Velocidad', [], @isnumeric);
 addParameter(p, 'Duracion', 150, @isnumeric);
 addParameter(p, 'Foto', [], @isnumeric);      % instante (s) para una sola imagen
 addParameter(p, 'Archivo', '', @ischar);
+addParameter(p, 'Escenario', [], @(x) isempty(x) || isstruct(x));
 parse(p, varargin{:}); o = p.Results;
 if isempty(o.Velocidad), o.Velocidad = 1 + 2*o.Video; end   % pantalla 1x, video 3x
 raiz = fileparts(fileparts(mfilename('fullpath')));
 addpath(genpath(raiz));
 cfg = parametros_realista();
-[e, r, t0] = escena_demo(cfg);
-tab = tabla_reflexiones(cfg, 5:10:55, e.rho, Inf, e.conc);
+if isempty(o.Escenario)
+    [e, r, t0] = escena_demo(cfg);
+else
+    e = o.Escenario; r = 1; t0 = 0;
+end
+tab = tabla_reflexiones(cfg, e.sep/2 : e.sep : cfg.L - e.sep/2, e.rho, Inf, e.conc);
 [~, tr] = simular_replica(cfg, e, tab, r);
 env = tr.env; xLum = tab.xLum;
 
@@ -164,6 +171,7 @@ while j <= numel(kk)
         writeVideo(vw, imresize_(im, [720 1280]));
     end
     if vivo     % el reloj manda: espera si va adelantado, salta si va atrasado
+        if j == 1, inicio = tic; end     % el primer dibujo tarda: no cuenta
         porCuadro = paso*cfg.dt/o.Velocidad;
         pause(max(0, j*porCuadro - toc(inicio)));
         j = max(j + 1, floor(toc(inicio)/porCuadro) + 1);

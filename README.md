@@ -50,6 +50,36 @@ Proyecto del curso *Comunicaciones por luz visible para industrias inteligentes*
 
 La demo muestra una ventana de 150 s elegida porque contiene cruces con cargadores y la nube. Los resultados numéricos no salen de esa ventana sino del promedio de todas las repeticiones.
 
+## Probar condiciones propias
+
+Se parte de un escenario, se cambian los valores y se calcula o se observa:
+
+```matlab
+addpath(genpath('software'))
+E = escenarios_realistas();
+e = E(1);            % referencia: sin tránsito ni polvo
+e.veh  = 30;         % cargadores por hora (0 a 60)
+e.pers = 3;          % otras personas (0 a 6)
+e.rho  = 0.04;       % reflectividad de las paredes (0 a 0.6)
+e.conc = 600;        % polvo uniforme, mg/m^3
+e.nube = 3000;       % pico de la nube de polvo, mg/m^3 (0 = sin nube)
+
+demo_realista('Escenario', e, 'Velocidad', 3)    % verlo animado
+
+cfg = parametros_realista();                     % o calcular sus métricas
+xLum = e.sep/2 : e.sep : cfg.L - e.sep/2;        % posiciones de las luminarias
+tab = tabla_reflexiones(cfg, xLum, e.rho, Inf, e.conc);
+gp = zeros(30, 5); ber = zeros(30, 5);
+for r = 1:30
+    res = simular_replica(cfg, e, tab, r);
+    gp(r,:) = res.gp; ber(r,:) = res.ber;
+end
+sistema = {'Cercana'; 'Todas'; 'Seleccion'; 'WiFi'; 'Hibrido'};
+table(sistema, mean(gp)', mean(ber, 'omitnan')', 'VariableNames', {'Sistema', 'Goodput_Mbps', 'BER'})
+```
+
+Otros valores que se pueden cambiar: `lente` (transmitancia, 0 a 1), `Ta` (°C), `tilt` (inclinación del casco, grados), `emi` (dB de interferencia en Wi-Fi), `sep` (separación entre luminarias, m), `Plum` (W por luminaria) y `aMin` (umbral del híbrido). La geometría y el movimiento están en `software/realista/parametros_realista.m`.
+
 ## Qué se simula
 
 * **Galería** de 60 × 5 × 4 m, 6 luminarias LED de 10 W cada 10 m, receptor en el casco a 1.8 m, 10 Mb/s con modulación OOK.
